@@ -204,6 +204,24 @@ def test_set_and_list_breakpoints(session_id):
 
 
 @pytest.mark.integration
+def test_hardware_breakpoint(session_id):
+    """Test setting a hardware breakpoint."""
+    bp_result = call_gdb_tool(
+        "gdb_set_breakpoint",
+        {
+            "session_id": session_id,
+            "location": "main",
+            "hardware": True,
+        },
+    )
+    assert bp_result["status"] == "success"
+    bp = bp_result["breakpoint"]
+    if "msg" in bp and "No hardware breakpoint support" in bp["msg"]:
+        pytest.skip("Hardware breakpoints not supported on this system")
+    assert bp["type"] == "hw breakpoint"
+
+
+@pytest.mark.integration
 def test_run_and_hit_breakpoint(session_id):
     """Test running the program and hitting a breakpoint."""
     # Set breakpoint at main
