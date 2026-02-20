@@ -565,6 +565,28 @@ class TestExecutionControl:
         mock_exec.assert_called_once_with("-exec-next")
 
     @patch("gdb_mcp.gdb_interface.GdbController")
+    def test_step_instruction(self, mock_controller_class):
+        """Test step instruction blocks until *stopped."""
+        session = GDBSession()
+        session.controller = MagicMock()
+        session.is_running = True
+
+        with patch.object(
+            session,
+            "_send_execution_command",
+            return_value={
+                "status": "success",
+                "command": "-exec-step-instruction",
+                "stopped_reason": "end-stepping-range",
+            },
+        ) as mock_exec:
+            result = session.step_instruction()
+
+        assert result["status"] == "success"
+        assert result["stopped_reason"] == "end-stepping-range"
+        mock_exec.assert_called_once_with("-exec-step-instruction")
+
+    @patch("gdb_mcp.gdb_interface.GdbController")
     def test_run_blocks_until_stopped(self, mock_controller_class):
         """Test run blocks until *stopped."""
         session = GDBSession()

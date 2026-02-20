@@ -262,6 +262,19 @@ Blocks until the step completes and returns the new location.
 
 **Returns:** Same as `gdb_continue`.
 
+### `gdb_step_instruction`
+Step one machine instruction (enters function calls).
+
+Unlike `gdb_step` which steps by source line, this steps exactly one CPU
+instruction. Essential for debugging when source-level stepping doesn't
+work (e.g., kernel debugging, stripped binaries).
+
+Blocks until the step completes and returns the new location.
+
+**IMPORTANT:** Only works when program is PAUSED at a specific location.
+
+**Returns:** Same as `gdb_continue`.
+
 ### `gdb_interrupt`
 Interrupt (pause) a running program.
 

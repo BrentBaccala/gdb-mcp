@@ -1232,6 +1232,21 @@ class GDBSession:
         """
         return self._send_execution_command("-exec-next")
 
+    def step_instruction(self) -> dict[str, Any]:
+        """
+        Step one machine instruction (enters function calls).
+
+        Unlike step() which steps by source line, this steps exactly one
+        CPU instruction. Essential for debugging when source-level stepping
+        doesn't work (e.g., kernel debugging).
+
+        Blocks until the step completes and the target stops.
+
+        Returns:
+            Dict with stop reason, frame info, etc.
+        """
+        return self._send_execution_command("-exec-step-instruction")
+
     def interrupt(self) -> dict[str, Any]:
         """
         Interrupt (pause) a running program.

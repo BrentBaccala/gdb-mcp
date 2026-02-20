@@ -792,3 +792,21 @@ def test_frame_selection_and_variables(session_id):
         assert vars_frame1["status"] == "success"
         # Variables should be different in different frames
         # (though we can't guarantee the exact variable names)
+
+
+# Integration tests for instruction-level stepping
+
+
+@pytest.mark.integration
+def test_step_instruction(session_id):
+    """Test single-instruction stepping with gdb_step_instruction."""
+    call_gdb_tool("gdb_set_breakpoint", {"session_id": session_id, "location": "main"})
+    call_gdb_tool("gdb_execute_command", {"session_id": session_id, "command": "run"})
+
+    # Step one instruction
+    result = call_gdb_tool("gdb_step_instruction", {"session_id": session_id})
+    assert result["status"] == "success"
+    assert "stopped_reason" in result
+    assert "frame" in result
+    # Frame should have an addr field (instruction-level)
+    assert "addr" in result["frame"]

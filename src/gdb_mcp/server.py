@@ -374,6 +374,18 @@ async def list_tools() -> list[Tool]:
             inputSchema=SessionIdArgs.model_json_schema(),
         ),
         Tool(
+            name="gdb_step_instruction",
+            description=(
+                "Step one machine instruction (enters function calls). "
+                "Unlike gdb_step which steps by source line, this steps exactly one CPU instruction. "
+                "Essential for debugging when source-level stepping doesn't work (e.g., kernel debugging). "
+                "Blocks until the step completes and returns the stop reason and new location. "
+                "IMPORTANT: Only works when program is PAUSED at a specific location. "
+                "Requires session_id parameter (obtained from gdb_start_session)."
+            ),
+            inputSchema=SessionIdArgs.model_json_schema(),
+        ),
+        Tool(
             name="gdb_interrupt",
             description=(
                 "Interrupt (pause) a running program. Use this when: "
@@ -532,6 +544,9 @@ async def call_tool(name: str, arguments: Any) -> list[TextContent]:
 
             elif name == "gdb_next":
                 result = session.next()
+
+            elif name == "gdb_step_instruction":
+                result = session.step_instruction()
 
             elif name == "gdb_interrupt":
                 result = session.interrupt()
