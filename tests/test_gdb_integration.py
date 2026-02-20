@@ -261,6 +261,36 @@ def test_step_through_functions(session_id):
 
 
 @pytest.mark.integration
+def test_execution_commands_return_stop_reason(session_id):
+    """Test that continue/step/next block and return stop reason and frame info."""
+    # Set breakpoints at main and add
+    call_gdb_tool("gdb_set_breakpoint", {"session_id": session_id, "location": "main"})
+    call_gdb_tool("gdb_set_breakpoint", {"session_id": session_id, "location": "add"})
+
+    # Run to main - should stop and report breakpoint-hit
+    call_gdb_tool("gdb_execute_command", {"session_id": session_id, "command": "run"})
+
+    # Continue to add - should block until breakpoint hit
+    cont_result = call_gdb_tool("gdb_continue", {"session_id": session_id})
+    assert cont_result["status"] == "success"
+    assert cont_result["stopped_reason"] == "breakpoint-hit"
+    assert "frame" in cont_result
+    assert "thread_id" in cont_result
+
+    # Step should return frame info
+    step_result = call_gdb_tool("gdb_step", {"session_id": session_id})
+    assert step_result["status"] == "success"
+    assert "stopped_reason" in step_result
+    assert "frame" in step_result
+
+    # Next should return frame info
+    next_result = call_gdb_tool("gdb_next", {"session_id": session_id})
+    assert next_result["status"] == "success"
+    assert "stopped_reason" in next_result
+    assert "frame" in next_result
+
+
+@pytest.mark.integration
 def test_inspect_variables(session_id):
     """Test inspecting variable values."""
     # Set breakpoint in the add function
